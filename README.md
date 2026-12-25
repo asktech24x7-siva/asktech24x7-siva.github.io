@@ -1,2 +1,3 @@
-# asktech24x7-siva.github.io
-Developer site for my apps, projects, documentation, and ad verification files.
+# Public App Legal Hub
+
+Public legal documents (Terms of Service and Privacy Policies) hosted via GitHub Pages for Android apps under Google Play Console account `7798511285266748930`.
