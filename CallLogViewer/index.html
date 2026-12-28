@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B4F8A">
+  <meta name="description" content="Call Log Viewer by ASKTech – A fast, read-only Android call log alternative with tabs, Dual SIM support, contact lookup, and date/search filters.">
+  <meta property="og:title" content="Call Log Viewer – Read-Only Android Call History | ASKTech">
+  <meta property="og:description" content="Quickly access your Android call log, group calls by type and number, filter by date, and place calls on long press.">
+  <meta property="og:type" content="website">
+  <title>Call Log Viewer – Android Call History | ASKTech</title>
+
+  <style>
+    :root {
+      --navy: #0B4F8A;
+      --blue: #1580D6;
+      --accent: #0EA5E9;
+      --accent-dark: #0369A1;
+      --pale: #F0F8FF;
+      --sky-pale: #EDF7FF;
+      --ink: #172B4D;
+      --muted: #64748B;
+      --line: #E4EBF4;
+      --white: #FFFFFF;
+      --shadow: 0 12px 35px rgba(11, 79, 138, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      background: var(--pale); color: var(--navy);
+      padding: 2px 6px; border-radius: 6px; font-size: 0.9em;
+    }
+    .container { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      min-height: 76px; display: flex; align-items: center;
+      justify-content: space-between; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 56px; height: 56px; object-fit: contain;
+      display: block; border-radius: 12px;
+    }
+    .brand-name {
+      color: var(--navy); font-size: 22px; font-weight: 850;
+      letter-spacing: -.6px; line-height: 1.2;
+    }
+    .brand-name span, .footer-brand span { color: var(--blue); }
+    .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: .3px; }
+    .nav-links {
+      display: flex; align-items: center; gap: 24px;
+      color: #435675; font-size: 14px; font-weight: 650;
+    }
+    .nav-links a:hover, .footer-links a:hover { color: var(--blue); }
+    .menu-toggle {
+      display: none; border: 1px solid var(--line); background: white;
+      border-radius: 10px; padding: 8px 12px; color: var(--navy);
+      font-size: 21px; cursor: pointer;
+    }
+
+    .hero {
+      position: relative; overflow: hidden; padding: 82px 0 76px;
+      background:
+        radial-gradient(circle at 88% 18%, #D6ECFF 0, transparent 26%),
+        radial-gradient(circle at 8% 85%, #E0F2FE 0, transparent 32%),
+        linear-gradient(120deg, #F5FAFF, #FFFFFF 65%);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-content { max-width: 760px; }
+    .eyebrow {
+      color: var(--accent-dark); text-transform: uppercase;
+      letter-spacing: 2px; font-size: 11px; font-weight: 850;
+    }
+    h1 {
+      margin: 15px 0 8px; color: var(--navy);
+      font-size: clamp(40px, 6.8vw, 62px); line-height: 1.08;
+      letter-spacing: -2.2px;
+    }
+    h1 span { color: var(--blue); }
+    .tagline {
+      color: var(--navy); font-size: clamp(18px, 3vw, 23px);
+      font-weight: 650; margin: 12px 0 16px;
+    }
+    .hero-copy {
+      max-width: 690px; color: #536783; font-size: 17px;
+      margin: 0 0 27px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+    .pill {
+      background: white; border: 1px solid #CFE4F7; color: var(--navy);
+      border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 700;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 22px; border-radius: 11px; font-size: 14px;
+      font-weight: 750; transition: .2s ease;
+    }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-primary:hover { background: var(--blue); transform: translateY(-2px); }
+    .btn-secondary { background: white; border: 1px solid #D5E5F5; color: var(--navy); }
+    .btn-secondary:hover { border-color: var(--blue); }
+
+    main { padding: 52px 0 70px; }
+    section.doc-section { padding: 25px 0; scroll-margin-top: 95px; }
+    .section-heading { text-align: center; max-width: 650px; margin: 0 auto 32px; }
+    .section-heading h2 {
+      color: var(--navy); font-size: clamp(26px, 4vw, 34px);
+      letter-spacing: -1px; margin: 8px 0;
+    }
+    .section-heading p { color: var(--muted); margin: 0; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature-card {
+      padding: 25px; border: 1px solid var(--line); border-radius: 18px;
+      background: white; box-shadow: var(--shadow); transition: .2s ease;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: #CDE5F8; }
+    .feature-icon {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 14px; background: var(--pale); font-size: 23px; margin-bottom: 15px;
+    }
+    .feature-card h3 { color: var(--navy); margin: 0 0 7px; font-size: 17px; }
+    .feature-card p { color: #64748B; font-size: 14px; margin: 0; }
+
+    .privacy-highlight {
+      background: linear-gradient(120deg, #F0F8FF, #EDF7FF);
+      border: 1px solid #CFE4F7; border-radius: 22px; padding: 30px;
+      display: flex; align-items: flex-start; gap: 20px;
+    }
+    .privacy-icon {
+      flex-shrink: 0; width: 52px; height: 52px; display: grid;
+      place-items: center; background: white; border-radius: 15px; font-size: 25px;
+    }
+    .privacy-highlight h3 { color: var(--navy); margin: 0 0 6px; font-size: 20px; }
+    .privacy-highlight p { color: #536783; margin: 0; font-size: 14px; }
+
+    .card {
+      background: white; border: 1px solid var(--line); border-radius: 22px;
+      padding: 34px; box-shadow: var(--shadow);
+    }
+    .card-soft { background: #F8FBFF; border-color: #DCEBFA; box-shadow: none; }
+    .card h2 {
+      margin: 6px 0 8px; color: var(--navy);
+      font-size: clamp(24px, 3vw, 32px); letter-spacing: -1px;
+    }
+    .meta { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    .card h3 { margin: 22px 0 6px; color: var(--navy); font-size: 17px; }
+    .card p { color: #364B68; margin: 0 0 12px; }
+    .guide-steps, .changelog-list { margin: 14px 0 0; padding-left: 22px; }
+    .guide-steps li, .changelog-list li { margin-bottom: 10px; color: #364B68; }
+    .guide-steps strong { color: var(--navy); }
+    .changelog-version { margin: 18px 0 6px; color: var(--navy); font-weight: 750; font-size: 15px; }
+    .notice {
+      margin-top: 22px; padding: 15px 18px; border-left: 3px solid var(--blue);
+      background: var(--sky-pale); border-radius: 0 12px 12px 0;
+      color: var(--navy); font-size: 14px;
+    }
+    .card a { color: var(--blue); font-weight: 700; }
+    .card a:hover { text-decoration: underline; }
+
+    footer { padding: 30px 0; border-top: 1px solid var(--line); background: #F8FBFF; }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 20px; color: var(--muted); font-size: 13px;
+    }
+    .footer-brand { color: var(--navy); font-weight: 850; font-size: 19px; }
+    .footer-tag { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 650; color: #435675; }
+
+    @media (max-width: 760px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .container { width: min(100% - 32px, 1080px); }
+      .nav { min-height: 68px; }
+      .logo-icon { width: 46px; height: 46px; }
+      .brand-name { font-size: 20px; }
+      .menu-toggle { display: block; }
+      .nav-links {
+        display: none; position: absolute; top: 68px; left: 0; right: 0;
+        padding: 14px 20px 20px; background: white;
+        border-bottom: 1px solid var(--line); flex-direction: column;
+        align-items: flex-start; gap: 4px;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 9px 0; width: 100%; }
+      .hero { padding: 60px 0 55px; }
+      .hero-copy { font-size: 15px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { padding: 22px; }
+      .privacy-highlight { padding: 22px; gap: 14px; }
+      .card { padding: 24px 20px; border-radius: 18px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Call Log Viewer home">
+        <img src="assets/ic_launcher.png" alt="Call Log Viewer icon" class="logo-icon">
+        <div>
+          <div class="brand-name">Call Log <span>Viewer</span></div>
+          <div class="brand-sub">by ASKTech</div>
+        </div>
+      </a>
+
+      <button class="menu-toggle" aria-label="Toggle navigation"
+        aria-expanded="false" aria-controls="navLinks">☰</button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#user-guide">User Guide</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#privacy-policy">Privacy</a>
+        <a href="#terms-of-service">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-content">
+        <div class="eyebrow">Read-Only Android Call History Alternative</div>
+        <h1>Call Log <span>Viewer</span></h1>
+        <div class="tagline">Fast, grouped access to your Android call history.</div>
+
+        <p class="hero-copy">
+          Call Log Viewer (<code>in.asktech.android.mycalllog</code>) from ASKTech
+          quickly accesses your Android call log and groups entries by type and
+          number. It is an alternative companion—not a 100% replacement for
+          the default Android phone or call log app—focused on clear viewing,
+          searching, and contact lookup.
+        </p>
+
+        <div class="pill-row">
+          <span class="pill">Tabbed call grouping</span>
+          <span class="pill">Dual SIM support</span>
+          <span class="pill">Search &amp; date filter</span>
+          <span class="pill">Long-press calling</span>
+          <span class="pill">Read-only viewing</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features">Explore Features →</a>
+          <a class="btn btn-secondary" href="#privacy-policy">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="container">
+      <section class="doc-section" id="features">
+        <div class="section-heading">
+          <div class="eyebrow">Simple. Fast. Focused.</div>
+          <h2>Everything You Need to Review Call Logs</h2>
+          <p>
+            Browse incoming, outgoing, and missed call history without clutter.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">🗂️</div>
+            <h3>Grouped Tabs</h3>
+            <p>
+              Groups calls by type and number into dedicated tabs for faster scanning.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📶</div>
+            <h3>Dual SIM Support</h3>
+            <p>
+              Supports Dual SIM devices on Android 5.1 and above (updated builds target API 24+).
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🕒</div>
+            <h3>One-Click Contact History</h3>
+            <p>
+              Loads the complete call history for any contact or phone number in one tap.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📞</div>
+            <h3>Long-Press Calling</h3>
+            <p>
+              Call any number directly by long-pressing, or customize your long-press action.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">👤</div>
+            <h3>Contact Details &amp; Actions</h3>
+            <p>
+              Add or view contact details directly from the call details screen.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔎</div>
+            <h3>Search, Filter &amp; Defaults</h3>
+            <p>
+              Search call logs, filter by date, and choose which tab opens first on launch.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="privacy-highlight">
+          <div class="privacy-icon">🛡️</div>
+          <div>
+            <h3>On-Device Viewing, No Personal Data Storage</h3>
+            <p>
+              Call Log Viewer does not collect or store your personal call logs
+              on ASKTech servers. Call history and contact details are read on
+              your device to render the interface. Third-party ad SDKs (such as
+              Google AdMob) may process device or advertising identifiers as
+              described in the Privacy Policy below.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="user-guide">
+        <article class="card card-soft">
+          <div class="eyebrow">Getting Started</div>
+          <h2>How to Use Call Log Viewer</h2>
+          <p class="meta">Last updated: December 28, 2026</p>
+          <ol class="guide-steps">
+            <li><strong>Grant required permissions:</strong> Allow call log and contact access so the app can display your history and names.</li>
+            <li><strong>Switch tabs or filter:</strong> Browse grouped tabs, search by number/name, or filter call logs by date.</li>
+            <li><strong>Inspect a contact:</strong> Open any entry to view full history or add/view the contact in your details view.</li>
+            <li><strong>Customize preferences:</strong> Pick your default startup tab and preferred long-press action in settings.</li>
+          </ol>
+          <div class="notice">
+            <strong>Feedback &amp; Support:</strong> Questions or suggestions? Email
+            <a href="mailto:asktech24x7@gmail.com">asktech24x7@gmail.com</a>.
+            Legacy community links: <a href="https://twitter.com/SivaSubbaReddy" target="_blank" rel="noopener noreferrer">@SivaSubbaReddy</a>
+            and <a href="http://www.facebook.com/pages/CallLogViewer/219330281474733" target="_blank" rel="noopener noreferrer">Facebook page</a>.
+          </div>
+        </article>
+      </section>
+
+      <section class="doc-section" id="changelog">
+        <article class="card card-soft">
+          <div class="eyebrow">Release History</div>
+          <h2>Changelog</h2>
+		  <div class="changelog-version">Version 4.0 (28-Dec-2026)</div>
+		<ul class="noMargin">
+			<li>Major Enhancement : Rewrote the application from Java to Kotlin.</li>
+			<li>Major Enhancement : Modernised the app for newer Android versions (Android 7.0 and above)</li>
+			<li>Security &amp; Policy : Removed WRITE_CALL_LOG permission to maintain read-only call history access.</li>
+		</ul>
+          <div class="changelog-version">Version 3.0 (27-Mar-2018)</div>
+          <ul class="changelog-list">
+            <li>Upgraded code to support Android 4.4 and above.</li>
+            <li>Introduced search functionality and filter call log by date.</li>
+            <li>Added Dual SIM support for Android 5.1 and above devices.</li>
+          </ul>
+          <div class="changelog-version">Version 2.2 (24-Dec-2011)</div>
+          <ul class="changelog-list">
+            <li>Changed independent threads to AsyncTask for better performance.</li>
+          </ul>
+          <div class="changelog-version">Version 2.1 (20-Dec-2011)</div>
+          <ul class="changelog-list">
+            <li>Fixed issue to open missed call tab on click of alert notification.</li>
+          </ul>
+          <div class="changelog-version">Version 2.0 (15-Dec-2011)</div>
+          <ul class="changelog-list">
+            <li>Added an option to select long press action.</li>
+          </ul>
+          <div class="changelog-version">Version 1.0 (02-Dec-2011)</div>
+          <ul class="changelog-list">
+            <li>Initial release.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="doc-section" id="privacy-policy">
+        <article class="card">
+          <div class="eyebrow">Legal &amp; Transparency</div>
+          <h2>Privacy Policy</h2>
+          <p class="meta">
+            Effective date: December 28, 2026 ·
+            Package: <code>in.asktech.android.mycalllog</code>
+          </p>
+
+          <p>
+            ASKTech respects your privacy. Call Log Viewer is designed to
+            display your Android call history locally without maintaining an
+            ASKTech cloud database of your call logs.
+          </p>
+
+          <h3>1. Call Log &amp; Contact Data</h3>
+          <p>
+            Call history and contact details are accessed on your device solely
+            to group, search, filter, and display entries. ASKTech does not
+            upload, sell, or store your call logs on external servers.
+          </p>
+
+          <h3>2. Permissions Used</h3>
+          <p>
+            Depending on your Android version and build configuration, the app
+            may use <code>READ_CALL_LOG</code> (read-only history),
+            <code>READ_CONTACTS</code> (name/detail lookup),
+            <code>CALL_PHONE</code> (direct calling),
+            <code>READ_PHONE_STATE</code> (line/SIM context where applicable),
+            and <code>INTERNET</code> / <code>ACCESS_NETWORK_STATE</code> (ads
+            and connectivity checks). SMS permissions are not requested, and
+            write access to the system call log is omitted in current updates.
+          </p>
+
+          <h3>3. Advertising &amp; Third-Party SDKs</h3>
+          <p>
+            The app may integrate Google AdMob to display advertisements.
+            Advertising SDKs can process identifiers (such as Advertising ID),
+            IP-based approximate location, diagnostics, and ad interactions
+            under Google's policies and your consent choices. Learn more in
+            <a href="https://support.google.com/ads/answer/7029660" target="_blank" rel="noopener noreferrer">Google Ads Help</a>
+            and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
+          </p>
+
+          <h3>4. Contact</h3>
+          <p>
+            For privacy inquiries, contact ASKTech:
+            <a href="mailto:asktech24x7@gmail.com">asktech24x7@gmail.com</a>.
+          </p>
+        </article>
+      </section>
+
+      <section class="doc-section" id="terms-of-service">
+        <article class="card">
+          <div class="eyebrow">Legal &amp; Usage</div>
+          <h2>Terms of Service</h2>
+          <p class="meta">
+            Effective date: December 28, 2026 ·
+            Package: <code>in.asktech.android.mycalllog</code>
+          </p>
+
+          <h3>1. Scope of Service</h3>
+          <p>
+            Call Log Viewer is provided as a read-only viewing utility and is
+            not a full replacement for your device's default phone or dialer
+            application.
+          </p>
+
+          <h3>2. User Responsibility &amp; Device Compatibility</h3>
+          <p>
+            OEM skins, Dual SIM implementations, and OS permission rules vary
+            across Android versions. You are responsible for ensuring lawful
+            access to any device and contacts viewed through the app.
+          </p>
+
+          <h3>3. Advertisements &amp; External Links</h3>
+          <p>
+            Ads and linked third-party pages are governed by their respective
+            operators' terms and policies.
+          </p>
+
+          <h3>4. Disclaimer &amp; Limitation of Liability</h3>
+          <p>
+            The app is provided "as is" and "as available" without warranties
+            of uninterrupted availability or error-free operation. To the extent
+            permitted by law, ASKTech is not liable for indirect or
+            consequential damages arising from use of the app.
+          </p>
+
+          <h3>5. Changes &amp; Contact</h3>
+          <p>
+            ASKTech may update features or these terms periodically. Contact
+            <a href="mailto:asktech24x7@gmail.com">asktech24x7@gmail.com</a>
+            with any questions.
+          </p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">ASK<span>Tech</span></div>
+        <span class="footer-tag">Ask. Build. Innovate, 24×7.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Home</a>
+        <a href="#user-guide">User Guide</a>
+        <a href="#privacy-policy">Privacy Policy</a>
+        <a href="#terms-of-service">Terms</a>
+      </div>
+      <div>© <span id="year"></span> ASKTech. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    menuButton.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+      menuButton.textContent = isOpen ? '×' : '☰';
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.textContent = '☰';
+      });
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
